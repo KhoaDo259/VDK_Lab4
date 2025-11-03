@@ -1,0 +1,6 @@
+traffic_light.c:10:6:setLight_Road1	16	static
+traffic_light.c:21:6:setLight_Road2	16	static
+traffic_light.c:32:6:toggleAllRedLEDs	8	static
+traffic_light.c:39:6:toggleAllYellowLEDs	8	static
+traffic_light.c:46:6:toggleAllGreenLEDs	8	static
+traffic_light.c:53:6:turnOffAllLEDs	8	static
