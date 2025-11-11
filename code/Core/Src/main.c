@@ -22,12 +22,12 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-//#include "7_segment.h"
-//#include "button.h"
+#include "7_segment.h"
+#include "button.h"
 #include "traffic_light.h"
-//#include "fsm_automatic.h"
-//#include "fsm_config.h"
-//#include "fsm_manual.h"
+#include "fsm_automatic.h"
+#include "fsm_config.h"
+#include "fsm_manual.h"
 #include "scheduler.h"
 /* USER CODE END Includes */
 
@@ -62,7 +62,15 @@ static void MX_TIM2_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-void testToggle() {
+void Task_FSM_Automatic() {
+	timer_fsm_automatic_flag = 1;
+}
+
+void Task_FSM_Blinking() {
+	timer_fsm_blinking_flag = 1;
+}
+
+void toggleAllRed() {
 	toggleAllRedLEDs();
 }
 /* USER CODE END 0 */
@@ -98,14 +106,24 @@ int main(void)
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
   HAL_TIM_Base_Start_IT(&htim2);
-
-  turnOffAllLEDs();
-
+  SCH_Init();
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  SCH_Add_Task(testToggle, 20, 100);
+  SCH_Add_Task(getKeyInput, 0, 1);
+  SCH_Add_Task(scan7SEG, 0, 5);
+
+  SCH_Add_Task(system_mode_update, 0, 1);
+
+  SCH_Add_Task(fsm_automatic_run, 0, 2);
+  SCH_Add_Task(fsm_config_run, 0, 2);
+  SCH_Add_Task(fsm_manual_run, 0, 2);
+
+  SCH_Add_Task(Task_FSM_Automatic, 100, 100);
+  SCH_Add_Task(Task_FSM_Blinking, 25, 25);
+
+//  SCH_Add_Task(toggleAllRed, 0, 10);
   while (1)
   {
 	  SCH_Dispatch_Tasks();

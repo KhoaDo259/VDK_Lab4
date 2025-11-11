@@ -37,12 +37,6 @@ void fsm_manual_run() {
 		break;
 	}
 
-	// Xử lý nháy LED
-	if (timer2_flag == 1) {
-		toggleAllYellowLEDs();
-		setTimer2(250);
-	}
-
 	seven_seg_buffer[0] = 5;
 	seven_seg_buffer[2] = 5; // "02"
 	seven_seg_buffer[1] = manual_state;

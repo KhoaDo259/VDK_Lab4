@@ -9,7 +9,6 @@
 #define INC_GLOBAL_H_
 
 #include "main.h"
-#include "software_timer.h"
 #include "button.h"
 #include "7_segment.h"
 #include "traffic_light.h"
@@ -21,6 +20,9 @@
 #define MODE_MANUAL			5
 
 extern int system_mode;
+
+extern int timer_fsm_automatic_flag;
+extern int timer_fsm_blinking_flag;
 
 extern int time_duration_red;
 extern int time_duration_yellow;

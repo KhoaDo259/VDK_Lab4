@@ -1,7 +1,7 @@
 /*
  * fsm_automatic.c
  *
- *  Created on: Nov 4, 2025
+ *  Created on: Oct 27, 2025
  *      Author: DoDo
  */
 
@@ -21,8 +21,8 @@ static int time_counter_2 = 3;
 void fsm_automatic_run() {
 	if (system_mode != MODE_NORMAL) return;
 
-	if (timer1_flag == 1) {
-		timer1_flag = 0; 	// Reset cờ ngay lập tức
+	if (timer_fsm_automatic_flag == 1) {
+		timer_fsm_automatic_flag = 0; 	// Reset cờ ngay lập tức
 
 		time_counter_1--;
 		time_counter_2--;
@@ -61,7 +61,6 @@ void fsm_automatic_run() {
 				break;
 		}
 
-		setTimer1(1000);
 	}
 
 	switch (auto_traffic_status) {
@@ -85,4 +84,3 @@ void fsm_automatic_run() {
 	seven_seg_buffer[1] = t2 % 10;
 	seven_seg_buffer[3] = t2 % 10;
 }
-

@@ -1,2 +1,2 @@
 fsm_config.c:14:6:system_mode_update	8	static
-fsm_config.c:29:6:fsm_config_run	8	static
+fsm_config.c:25:6:fsm_config_run	8	static

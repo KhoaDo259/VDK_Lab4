@@ -9,6 +9,9 @@
 
 int system_mode = MODE_NORMAL;
 
+int timer_fsm_automatic_flag = 0;
+int timer_fsm_blinking_flag = 0;
+
 int time_duration_red = 5;
 int time_duration_yellow = 2;
 int time_duration_green = 3;

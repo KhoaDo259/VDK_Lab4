@@ -1,137 +1,158 @@
 /*
- * scheduler.c
+ * app_scheduler.c
  *
- *  Created on: Nov 3, 2025
- *      Author: DoDo
+ * Đã sửa đổi cho STM32 HAL (CubeIDE)
  */
 
 #include "scheduler.h"
+#include <stddef.h> // Để có NULL
 
-sTasks SCH_tasks_G[SCH_MAX_TASKS];
+#ifdef __cplusplus
+extern "C" {
+#endif
 
-static uint32_t task_counter = 0;
+// Cấu trúc sTask không thay đổi
+typedef struct {
+	void ( * pTask)(void);
+	uint32_t Delay;
+	uint32_t Period;
+	uint8_t RunMe;
+	uint32_t TaskID;
+} sTask;
 
-static uint32_t next_task_id = 1;
+// Mảng các tác vụ
+static sTask SCH_tasks_G[SCH_MAX_TASKS];
+static uint32_t newTaskID = 0;
 
-void SCH_Init (void) {
-	task_counter = 0;
-	next_task_id = 1;
-	// Gọi hàm Delete để reset từng phần tử về trạng thái ban đầu
-	for (uint32_t i = 0; i < SCH_MAX_TASKS; i++) {
-		SCH_tasks_G[i].pTask = 0;
-		SCH_tasks_G[i].Delay = 0;
-		SCH_tasks_G[i].Period = 0;
-		SCH_tasks_G[i].RunMe = 0;
-		SCH_tasks_G[i].TaskID = 0;
+
+static uint32_t Get_New_Task_ID(void);
+
+void SCH_Init(void){
+	uint8_t i;
+	// Xóa tất cả các tác vụ về 0
+	for (i = 0; i < SCH_MAX_TASKS; i++) {
+		SCH_Delete_Task(SCH_tasks_G[i].TaskID);
 	}
+	// Đặt lại ID
+	newTaskID = 0;
 }
 
-uint32_t SCH_Add_Task (void (*pFunction)(), uint32_t DELAY, uint32_t PERIOD) {
-	if (task_counter >= SCH_MAX_TASKS) return 0;
-
-	uint32_t index = 0;
-	uint32_t delay_sum = 0;
-	// Tìm chỗ trống
-	while (index < task_counter) {
-		// Kiểm tra delay
-		if (DELAY < (delay_sum + SCH_tasks_G[index].Delay)) {
-			break; // Found
-		}
-		delay_sum += SCH_tasks_G[index].Delay;
-		index++;
-	}
-
-	// Shift left các phần tử
-	for (uint32_t i = 0; i > index; i++) {
-		SCH_tasks_G[i] = SCH_tasks_G[i - 1];
-	}
-
-	uint32_t new_task_id = next_task_id++;
-	SCH_tasks_G[index].pTask = pFunction;
-	SCH_tasks_G[index].Delay = DELAY;
-	SCH_tasks_G[index].Period = PERIOD;
-	SCH_tasks_G[index].RunMe = 0; // Chờ SCH_Update
-
-	// Tính toán delay task mới
-	SCH_tasks_G[index].Delay = DELAY - delay_sum;
-
-	// Cập nhật delay task sau
-	if (index < task_counter) {
-		SCH_tasks_G[index + 1].Delay -= SCH_tasks_G[index].Delay;
-	}
-
-	task_counter++;
-
-	return new_task_id;
-}
-
-void SCH_Update (void) {
-	// Kiểm tra hàng đợi
-	if (task_counter > 0 && SCH_tasks_G[0].pTask != 0) {
-		// Giảm delay task đầu tiên
-		SCH_tasks_G[0].Delay--;
-	}
-}
-
-void SCH_Dispatch_Tasks (void) {
-	// Kiểm tra task đầu
-	if (task_counter > 0 && SCH_tasks_G[0].Delay == 0) {
-		sTasks task_run = SCH_tasks_G[0];
-
-		(*task_run.pTask)();
-
-		// Xóa task đầu
-		task_counter--;
-		for (uint32_t i = 0; i < task_counter; i++) {
-			SCH_tasks_G[i] = SCH_tasks_G[i + 1];
+void SCH_Update(void){
+	// Kiểm tra xem có tác vụ ở vị trí đầu tiên không
+	if (SCH_tasks_G[0].pTask != NULL && SCH_tasks_G[0].RunMe == 0) {
+		if(SCH_tasks_G[0].Delay > 0){
+			SCH_tasks_G[0].Delay = SCH_tasks_G[0].Delay - 1;
 		}
 
-		// Xóa rác ở cuối sau khi shift left
-		SCH_tasks_G[task_counter].pTask = 0;
-		SCH_tasks_G[task_counter].TaskID = 0;
-
-		// Thêm lại task nếu là peiodic task
-		if (task_run.Period > 0) {
-			SCH_Add_Task(task_run.pTask,
-						 task_run.Delay,
-						 task_run.Period);
+		if (SCH_tasks_G[0].Delay == 0) {
+			SCH_tasks_G[0].RunMe = 1;
 		}
 	}
 }
 
-uint32_t SCH_Delete (uint32_t taskID) {
-	if (taskID == 0) return 0;
-			;
-	uint32_t task_index = 0;
+uint32_t SCH_Add_Task(void (* pFunction)(), uint32_t DELAY, uint32_t PERIOD){
+	uint8_t newTaskIndex = 0;
+	uint32_t sumDelay = 0;
+	uint32_t newDelay = 0;
 
-	// Tìm task để xóa thông qua taskID
-	while (task_index < task_counter) {
-		if (SCH_tasks_G[task_index].TaskID == taskID) {
-			break;
+	for(newTaskIndex = 0; newTaskIndex < SCH_MAX_TASKS; newTaskIndex ++){
+		sumDelay = sumDelay + SCH_tasks_G[newTaskIndex].Delay;
+		if(sumDelay > DELAY){
+			newDelay = DELAY - (sumDelay - SCH_tasks_G[newTaskIndex].Delay);
+			SCH_tasks_G[newTaskIndex].Delay = sumDelay - DELAY;
+			for(uint8_t i = SCH_MAX_TASKS - 1; i > newTaskIndex; i --){
+				{
+					SCH_tasks_G[i].pTask = SCH_tasks_G[i - 1].pTask;
+					SCH_tasks_G[i].Period = SCH_tasks_G[i - 1].Period;
+					SCH_tasks_G[i].Delay = SCH_tasks_G[i - 1].Delay;
+					SCH_tasks_G[i].RunMe = SCH_tasks_G[i - 1].RunMe; // Đã bỏ comment dòng này
+					SCH_tasks_G[i].TaskID = SCH_tasks_G[i - 1].TaskID;
+				}
+			}
+			SCH_tasks_G[newTaskIndex].pTask = pFunction;
+			SCH_tasks_G[newTaskIndex].Delay = newDelay;
+			SCH_tasks_G[newTaskIndex].Period = PERIOD;
+			if(SCH_tasks_G[newTaskIndex].Delay == 0){
+				SCH_tasks_G[newTaskIndex].RunMe = 1;
+			} else {
+				SCH_tasks_G[newTaskIndex].RunMe = 0;
+			}
+			SCH_tasks_G[newTaskIndex].TaskID = Get_New_Task_ID();
+			return SCH_tasks_G[newTaskIndex].TaskID;
+		} else {
+			if(SCH_tasks_G[newTaskIndex].pTask == NULL){ // Sử dụng NULL thay vì 0x0000
+				SCH_tasks_G[newTaskIndex].pTask = pFunction;
+				SCH_tasks_G[newTaskIndex].Delay = DELAY - sumDelay;
+				SCH_tasks_G[newTaskIndex].Period = PERIOD;
+				if(SCH_tasks_G[newTaskIndex].Delay == 0){
+					SCH_tasks_G[newTaskIndex].RunMe = 1;
+				} else {
+					SCH_tasks_G[newTaskIndex].RunMe = 0;
+				}
+				SCH_tasks_G[newTaskIndex].TaskID = Get_New_Task_ID();
+				return SCH_tasks_G[newTaskIndex].TaskID;
+			}
 		}
-		task_index++;
 	}
-
-	// Nếu không tìm thấy
-	if (task_index == task_counter) return 0;
-
-	// Cộng delay cho task sau
-	if ((task_index + 1) < task_counter) {
-		SCH_tasks_G[task_index + 1].Delay = SCH_tasks_G[task_index].Delay;
-	}
-
-	// Shift left mảng
-	task_counter--;
-	for (uint32_t i = 0; i < task_counter; i++) {
-		SCH_tasks_G[i] = SCH_tasks_G[i + 1];
-	}
-
-	// Xóa rác ở cuối sau khi shift left
-	SCH_tasks_G[task_counter].pTask = 0;
-	SCH_tasks_G[task_counter].TaskID = 0;
-
-	return 1;
+	return NO_TASK_ID; // Trả về 0 nếu không thể thêm
 }
 
 
+uint8_t SCH_Delete_Task(uint32_t taskID){
+	uint8_t Return_code  = 0;
+	uint8_t taskIndex;
+	uint8_t j;
+	if(taskID != NO_TASK_ID){
+		for(taskIndex = 0; taskIndex < SCH_MAX_TASKS; taskIndex ++){
+			if(SCH_tasks_G[taskIndex].TaskID == taskID){
+				Return_code = 1;
+				if(taskIndex != 0 && taskIndex < SCH_MAX_TASKS - 1){
+					if(SCH_tasks_G[taskIndex+1].pTask != NULL){ // Sử dụng NULL
+						SCH_tasks_G[taskIndex+1].Delay += SCH_tasks_G[taskIndex].Delay;
+					}
+				}
 
+				for( j = taskIndex; j < SCH_MAX_TASKS - 1; j ++){
+					SCH_tasks_G[j].pTask = SCH_tasks_G[j+1].pTask;
+					SCH_tasks_G[j].Period = SCH_tasks_G[j+1].Period;
+					SCH_tasks_G[j].Delay = SCH_tasks_G[j+1].Delay;
+					SCH_tasks_G[j].RunMe = SCH_tasks_G[j+1].RunMe;
+					SCH_tasks_G[j].TaskID = SCH_tasks_G[j+1].TaskID;
+				}
+				SCH_tasks_G[j].pTask = NULL; // Sử dụng NULL
+				SCH_tasks_G[j].Period = 0;
+				SCH_tasks_G[j].Delay = 0;
+				SCH_tasks_G[j].RunMe = 0;
+				SCH_tasks_G[j].TaskID = NO_TASK_ID; // Sử dụng NO_TASK_ID
+				return Return_code;
+			}
+		}
+	}
+	return Return_code; // return status
+}
+
+void SCH_Dispatch_Tasks(void){
+	if(SCH_tasks_G[0].RunMe > 0) {
+		(*SCH_tasks_G[0].pTask)(); // Run the task
+		SCH_tasks_G[0].RunMe = 0; // Reset / reduce RunMe flag
+		sTask temtask = SCH_tasks_G[0];
+		SCH_Delete_Task(temtask.TaskID);
+		if (temtask.Period != 0) {
+			SCH_Add_Task(temtask.pTask, temtask.Period, temtask.Period);
+		}
+	}
+}
+
+// Đã loại bỏ TIMER_Init() và ISR() của Arduino
+
+static uint32_t Get_New_Task_ID(void){
+	newTaskID++;
+	if(newTaskID == NO_TASK_ID){
+		newTaskID++;
+	}
+	return newTaskID;
+}
+
+#ifdef __cplusplus
+}
+#endif

@@ -19,10 +19,6 @@ void system_mode_update() {
 		}
 
 		turnOffAllLEDs();
-
-		if (system_mode != MODE_NORMAL) {
-			setTimer2(250);
-		}
 	}
 }
 
@@ -50,11 +46,11 @@ void fsm_config_run() {
 		}
 	}
 
-	if (timer2_flag == 1) {
+	if (timer_fsm_blinking_flag == 1) {
+		timer_fsm_blinking_flag = 0;
 		if (system_mode == MODE_MODIFY_RED) toggleAllRedLEDs();
 		else if (system_mode == MODE_MODIFY_YELLOW) toggleAllYellowLEDs();
 		else if (system_mode == MODE_MODIFY_GREEN) toggleAllGreenLEDs();
-		setTimer2(250);
 	}
 
 	switch (system_mode) {
