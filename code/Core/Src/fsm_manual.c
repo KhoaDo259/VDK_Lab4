@@ -38,7 +38,7 @@ void fsm_manual_run() {
 	}
 
 	seven_seg_buffer[0] = 5;
-	seven_seg_buffer[2] = 5; // "02"
+	seven_seg_buffer[2] = 5;
 	seven_seg_buffer[1] = manual_state;
 	seven_seg_buffer[3] = manual_state;
 }

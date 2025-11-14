@@ -1,6 +1,6 @@
-scheduler.c:30:6:SCH_Init	16	static
-scheduler.c:40:6:SCH_Update	4	static
-scheduler.c:53:10:SCH_Add_Task	48	static
-scheduler.c:101:9:SCH_Delete_Task	24	static
-scheduler.c:134:6:SCH_Dispatch_Tasks	40	static
-scheduler.c:148:17:Get_New_Task_ID	4	static
+scheduler.c:15:6:SCH_Init	16	static
+scheduler.c:29:6:SCH_Update	4	static
+scheduler.c:58:10:SCH_Add_Task	48	static
+scheduler.c:142:9:SCH_Delete_Task	24	static
+scheduler.c:201:6:SCH_Dispatch_Tasks	40	static
+scheduler.c:230:17:Get_New_Task_ID	4	static

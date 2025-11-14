@@ -107,23 +107,25 @@ int main(void)
   /* USER CODE BEGIN 2 */
   HAL_TIM_Base_Start_IT(&htim2);
   SCH_Init();
+  turnOffAllLEDs();
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+//  SCH_Add_Task(toggleAllRed, 0, 0);
   SCH_Add_Task(getKeyInput, 0, 1);
   SCH_Add_Task(scan7SEG, 0, 5);
 
   SCH_Add_Task(system_mode_update, 0, 1);
 
-  SCH_Add_Task(fsm_automatic_run, 0, 2);
-  SCH_Add_Task(fsm_config_run, 0, 2);
-  SCH_Add_Task(fsm_manual_run, 0, 2);
+  SCH_Add_Task(fsm_automatic_run, 0, 5);
+  SCH_Add_Task(fsm_config_run, 0, 5);
+  SCH_Add_Task(fsm_manual_run, 0, 5);
 
   SCH_Add_Task(Task_FSM_Automatic, 100, 100);
   SCH_Add_Task(Task_FSM_Blinking, 25, 25);
 
-//  SCH_Add_Task(toggleAllRed, 0, 10);
+
   while (1)
   {
 	  SCH_Dispatch_Tasks();
@@ -269,7 +271,9 @@ static void MX_GPIO_Init(void)
 
 /* USER CODE BEGIN 4 */
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
-	SCH_Update();
+	if (htim->Instance == TIM2) {
+		SCH_Update();
+	}
 }
 /* USER CODE END 4 */
 
