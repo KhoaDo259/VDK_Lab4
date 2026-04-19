@@ -152,19 +152,3 @@ VDK_Project
 └─ Last Loaded schematic.pdsbak
 ```
 
----
-
-## ✅ Highlights
-- Deterministic behavior with timer-driven cooperative scheduling
-- Clean separation of control logic by FSM type
-- On-device configurable timing without recompilation
-- Manual override mode for testing and demonstration
-- Ready for Proteus simulation and real-board deployment
-
----
-
-## 📌 Author
-If you want, I can also generate:
-- a **Vietnamese-only README** version,
-- a **short recruiter-friendly README**,
-- and a **demo GIF section template** for GitHub.
